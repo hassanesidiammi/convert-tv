@@ -1,0 +1,14 @@
+﻿1
+00:00:01,000 --> 00:00:02,000
+Has a BOM and CRLF.
+
+2
+00:00:03,500 --> 00:00:05
+Missing end milliseconds.
+
+00:00:06,000 --> 00:00:07,000
+No index line here.
+
+4
+00:00:08,000 --> 00:00:09,000
+<i>Styled</i> {\an8}text.

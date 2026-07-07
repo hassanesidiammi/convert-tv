@@ -1,0 +1,11 @@
+{
+  "streams": [
+    { "codec_type": "video", "codec_name": "h264", "width": 1920, "height": 1080 },
+    { "codec_type": "audio", "codec_name": "aac", "channels": 2, "tags": { "language": "eng" } },
+    { "codec_type": "audio", "codec_name": "eac3", "channels": 6, "tags": { "language": "fre" } },
+    { "codec_type": "subtitle", "codec_name": "subrip", "tags": { "language": "eng" } },
+    { "codec_type": "subtitle", "codec_name": "subrip", "tags": { "language": "fre" } },
+    { "codec_type": "subtitle", "codec_name": "hdmv_pgs_subtitle", "tags": { "language": "fre" } },
+    { "codec_type": "data", "codec_name": "bin_data" }
+  ]
+}
