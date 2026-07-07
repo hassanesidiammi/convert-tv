@@ -7,7 +7,12 @@ from ..core.discovery import MEDIA_EXTS, collect_inputs
 from ..core.ffprobe import find_track, probe_streams
 from ..core.prereq import require_ffmpeg
 from ..core.term import INFO, KO, OK, WARN, bold
-from ..subs.align import DEFAULT_MIN_OVERLAP, DEFAULT_TOLERANCE_MS, align
+from ..subs.align import (
+    DEFAULT_MIN_OVERLAP,
+    DEFAULT_TOLERANCE_MS,
+    STRATEGIES,
+    make_aligner,
+)
 from ..subs.extract import extract_text_track
 from .ai.base import Enricher, insights_to_markdown
 from .ai.noop import NoopEnricher
@@ -58,10 +63,11 @@ def _process_file(inp: Path, out_dir: Path, args: argparse.Namespace,
         print(f"   {KO} extraction impossible : {e}")
         return "fail"
 
-    bilingual = (
-        align(en_cues, fr_cues, tolerance=args.tolerance, min_overlap=args.min_overlap)
-        if fr_cues else None
-    )
+    bilingual = None
+    if fr_cues:
+        aligner = make_aligner(args.merge_strategy, tolerance=args.tolerance,
+                               min_overlap=args.min_overlap)
+        bilingual = aligner.align(en_cues, fr_cues)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     produced = False
@@ -170,6 +176,8 @@ def add_learn_parser(subparsers) -> None:
                    help=f"tolérance d'alignement en ms (défaut {DEFAULT_TOLERANCE_MS})")
     p.add_argument("--min-overlap", type=float, default=DEFAULT_MIN_OVERLAP,
                    help=f"recouvrement minimal pour lier (défaut {DEFAULT_MIN_OVERLAP})")
+    p.add_argument("--merge-strategy", choices=STRATEGIES, default="overlap",
+                   help="stratégie d'alignement EN/FR (défaut overlap)")
 
     p.add_argument("--ai", action="store_true",
                    help="générer une fiche IA (résumé, idiomes, CECRL) via l'API Claude")

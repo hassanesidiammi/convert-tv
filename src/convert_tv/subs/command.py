@@ -10,8 +10,9 @@ from ..core.term import INFO, KO, OK, WARN, bold
 from .align import (
     DEFAULT_MIN_OVERLAP,
     DEFAULT_TOLERANCE_MS,
-    align,
+    STRATEGIES,
     bilingual_to_cues,
+    make_aligner,
 )
 from .ass import serialize_ass
 from .extract import extract_text_track
@@ -54,8 +55,9 @@ def _process_file(inp: Path, out_dir: Path, args: argparse.Namespace) -> str:
         print(f"   {KO} extraction impossible : {e}")
         return "fail"
 
-    bilingual = align(en_cues, fr_cues, tolerance=args.tolerance,
-                      min_overlap=args.min_overlap, keep_orphans=not args.drop_orphans)
+    aligner = make_aligner(args.merge_strategy, tolerance=args.tolerance,
+                           min_overlap=args.min_overlap, keep_orphans=not args.drop_orphans)
+    bilingual = aligner.align(en_cues, fr_cues)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     if wants_srt:
@@ -114,6 +116,8 @@ def add_subs_parser(subparsers) -> None:
                    help=f"tolérance d'alignement en ms (défaut {DEFAULT_TOLERANCE_MS})")
     p.add_argument("--min-overlap", type=float, default=DEFAULT_MIN_OVERLAP,
                    help=f"recouvrement minimal pour lier (défaut {DEFAULT_MIN_OVERLAP})")
+    p.add_argument("--merge-strategy", choices=STRATEGIES, default="overlap",
+                   help="stratégie d'alignement EN/FR (défaut overlap)")
     p.add_argument("--drop-orphans", action="store_true",
                    help="ignorer les répliques présentes dans une seule langue")
     p.add_argument("--force", action="store_true", help="regénérer même si la sortie existe")
