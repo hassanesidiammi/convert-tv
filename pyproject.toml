@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "convert-tv"
+version = "0.2.0"
+description = "Convertit des séries TV en .mp4 lisibles sur vieille TV, et en extrait des supports d'apprentissage de l'anglais (sous-titres bilingues, vocabulaire, fiches IA)."
+readme = "README.md"
+requires-python = ">=3.14"
+license = { text = "MIT" }
+authors = [{ name = "Hassane", email = "h.sidiammi@gmail.com" }]
+keywords = ["ffmpeg", "vaapi", "subtitles", "language-learning", "anki", "srt"]
+
+# Le cœur du projet n'a AUCUNE dépendance : uniquement la bibliothèque standard
+# + ffmpeg/ffprobe présents sur le système.
+dependencies = []
+
+[project.optional-dependencies]
+# Enrichissement IA (fiches par épisode via l'API Claude) — optionnel, isolé.
+ai = ["anthropic>=0.40"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+convert-tv = "convert_tv.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/convert_tv"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/convert_tv/data" = "convert_tv/data"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: tests nécessitant ffmpeg réel ou une clé API (skip par défaut)",
+]

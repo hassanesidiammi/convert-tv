@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tests / outils
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Sorties de test locales (fichiers média / sous-titres générés à la main)
+/tmp-out/
+*.mp4
+*.mkv
+# On garde les .srt de test (petites fixtures versionnées)
+!tests/fixtures/*.srt
+
+# Éditeurs / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
