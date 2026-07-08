@@ -13,7 +13,7 @@ def build_ffmpeg_cmd(
     width: int,
     height: int,
     device: str,
-    abitrate: str,
+    audio_bitrate: str,
 ) -> list[str]:
     """Construit l'argv ffmpeg (liste => gère espaces / caractères spéciaux)."""
     text_subs = streams.text_subs()
@@ -47,7 +47,7 @@ def build_ffmpeg_cmd(
     ]
 
     # --- Audio : tout en AAC stéréo, langues conservées ---
-    cmd += ["-c:a", "aac", "-ac", "2", "-b:a", abitrate]
+    cmd += ["-c:a", "aac", "-ac", "2", "-b:a", audio_bitrate]
     for i, a in enumerate(streams.audio):
         if a.lang:
             cmd += [f"-metadata:s:a:{i}", f"language={a.lang}"]

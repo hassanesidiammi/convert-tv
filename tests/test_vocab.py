@@ -18,9 +18,9 @@ def test_lemmatize_rules():
 
 def test_build_vocab_frequency_and_filtering():
     cues = [
-        Cue(1, 0, 1000, "The dragon flies over the castle.", "en"),
-        Cue(2, 1000, 2000, "A dragon guards the gold.", "en"),
-        Cue(3, 2000, 3000, "Winter is coming.", "en"),
+        Cue(0, 1000, "The dragon flies over the castle.", "en"),
+        Cue(1000, 2000, "A dragon guards the gold.", "en"),
+        Cue(2000, 3000, "Winter is coming.", "en"),
     ]
     rows = build_vocab(cues, load_stopwords(), min_freq=2)
     # Seul "dragon" apparaît deux fois ; les mots-outils (the, a, is, over) sont filtrés.
@@ -32,7 +32,7 @@ def test_build_vocab_frequency_and_filtering():
 
 def test_stopword_survives_lemmatization():
     # Régression : "this" ne doit pas devenir "thi" et échapper au filtre stopwords.
-    cues = [Cue(1, 0, 1000, "This this this sword.", "en")]
+    cues = [Cue(0, 1000, "This this this sword.", "en")]
     rows = build_vocab(cues, load_stopwords(), min_freq=1)
     words = {r.word for r in rows}
     assert "thi" not in words and "this" not in words
@@ -40,7 +40,7 @@ def test_stopword_survives_lemmatization():
 
 
 def test_build_vocab_top_and_no_stopwords():
-    cues = [Cue(1, 0, 1000, "the the the sword sword", "en")]
+    cues = [Cue(0, 1000, "the the the sword sword", "en")]
     rows = build_vocab(cues, frozenset(), min_freq=1, top=1)
     assert len(rows) == 1
     assert rows[0].word == "the"                # stopwords désactivés + le plus fréquent

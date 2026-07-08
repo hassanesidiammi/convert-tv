@@ -3,6 +3,7 @@
 from collections import Counter
 from dataclasses import dataclass
 
+from ..core.textfmt import hms, oneline
 from ..subs.model import BilingualCue, Cue
 from .tokenize import lemmatize, tokenize
 
@@ -16,25 +17,13 @@ class VocabRow:
     example_fr: str = ""
 
 
-def _timecode(ms: int) -> str:
-    ms = max(0, int(ms))
-    h, ms = divmod(ms, 3_600_000)
-    mn, ms = divmod(ms, 60_000)
-    s = ms // 1000
-    return f"{h:02d}:{mn:02d}:{s:02d}"
-
-
-def _oneline(text: str) -> str:
-    return " ".join(text.split())
-
-
 def _fr_index(bilingual: list[BilingualCue] | None) -> dict[int, str]:
     """Associe l'identité de chaque cue EN à la traduction FR de son groupe."""
     index: dict[int, str] = {}
     if not bilingual:
         return index
     for b in bilingual:
-        fr = _oneline(b.fr_text)
+        fr = oneline(b.fr_text)
         if fr:
             for c in b.en:
                 index[id(c)] = fr
@@ -72,8 +61,8 @@ def build_vocab(
         rows.append(VocabRow(
             word=lemma,
             freq=freq,
-            example_en=_oneline(cue.text),
-            timecode=_timecode(cue.start),
+            example_en=oneline(cue.text),
+            timecode=hms(cue.start),
             example_fr=fr_index.get(id(cue), ""),
         ))
 

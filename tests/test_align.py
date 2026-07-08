@@ -45,8 +45,8 @@ def test_drop_orphans(fixtures):
 
 def test_no_spurious_link_between_adjacent_cues():
     # Deux répliques EN adjacentes ; une FR ne recouvre nettement qu'une seule.
-    en = [Cue(1, 0, 5000, "First", "en"), Cue(2, 5000, 10000, "Second", "en")]
-    fr = [Cue(1, 4900, 9900, "Deuxième", "fr")]
+    en = [Cue(0, 5000, "First", "en"), Cue(5000, 10000, "Second", "en")]
+    fr = [Cue(4900, 9900, "Deuxième", "fr")]
     bilingual = OverlapAligner().align(en, fr)
     linked = [b for b in bilingual if b.en and b.fr]
     assert len(linked) == 1

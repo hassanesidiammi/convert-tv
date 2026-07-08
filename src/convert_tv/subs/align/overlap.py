@@ -13,7 +13,7 @@ from ..model import BilingualCue, Cue
 
 DEFAULT_TOLERANCE_MS = 500      # tolère décalages / petits trous entre EN et FR
 DEFAULT_MIN_OVERLAP = 0.2       # fraction minimale de recouvrement pour lier
-DEFAULT_MAX_LINKS = 4           # fan-out max par réplique (garde-fou anti-chaîne)
+_MAX_LINKS = 4                  # fan-out max par réplique (garde-fou anti-chaîne, interne)
 
 
 class _UnionFind:
@@ -62,11 +62,10 @@ class OverlapAligner:
 
     tolerance: int = DEFAULT_TOLERANCE_MS
     min_overlap: float = DEFAULT_MIN_OVERLAP
-    max_links: int = DEFAULT_MAX_LINKS
     keep_orphans: bool = True
 
     def align(self, en: list[Cue], fr: list[Cue]) -> list[BilingualCue]:
-        tol, min_overlap, max_links = self.tolerance, self.min_overlap, self.max_links
+        tol, min_overlap, max_links = self.tolerance, self.min_overlap, _MAX_LINKS
         en = sorted(en, key=lambda c: (c.start, c.end))
         fr = sorted(fr, key=lambda c: (c.start, c.end))
 

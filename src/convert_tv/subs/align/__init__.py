@@ -6,12 +6,7 @@ fait sans toucher aux appelants.
 """
 
 from .base import Aligner, bilingual_to_cues
-from .overlap import (
-    DEFAULT_MAX_LINKS,
-    DEFAULT_MIN_OVERLAP,
-    DEFAULT_TOLERANCE_MS,
-    OverlapAligner,
-)
+from .overlap import DEFAULT_MIN_OVERLAP, DEFAULT_TOLERANCE_MS, OverlapAligner
 
 # Stratégies disponibles (à étendre : "sentence", "ai", ...).
 STRATEGIES = ("overlap",)
@@ -45,5 +40,4 @@ __all__ = [
     "STRATEGIES",
     "DEFAULT_TOLERANCE_MS",
     "DEFAULT_MIN_OVERLAP",
-    "DEFAULT_MAX_LINKS",
 ]

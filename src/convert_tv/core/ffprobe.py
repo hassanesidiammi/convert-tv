@@ -13,7 +13,6 @@ class Stream:
     rel: int              # index *relatif* au type (pour -map 0:a:N / 0:s:N)
     codec: str
     lang: str | None
-    title: str | None = None
 
 
 @dataclass(slots=True)
@@ -69,18 +68,16 @@ def parse_probe_json(raw: str) -> Streams:
         lang = tags.get("language") or tags.get("LANGUAGE")
         lang = lang if lang and lang.lower() != "und" else None
         codec = s.get("codec_name", "")
-        title = tags.get("title")
 
         if ctype == "video":
-            streams.video.append(VideoStream(rel=rel, codec=codec, lang=lang, title=title))
+            streams.video.append(VideoStream(rel=rel, codec=codec, lang=lang))
         elif ctype == "audio":
             streams.audio.append(
-                AudioStream(rel=rel, codec=codec, lang=lang, title=title,
-                            channels=s.get("channels"))
+                AudioStream(rel=rel, codec=codec, lang=lang, channels=s.get("channels"))
             )
         elif ctype == "subtitle":
             streams.subs.append(
-                SubtitleStream(rel=rel, codec=codec, lang=lang, title=title,
+                SubtitleStream(rel=rel, codec=codec, lang=lang,
                                is_text=codec in TEXT_SUB_CODECS, lang2=to_lang2(lang))
             )
 

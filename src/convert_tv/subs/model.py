@@ -6,7 +6,6 @@ from dataclasses import dataclass, field
 @dataclass(slots=True)
 class Cue:
     """Une réplique de sous-titre. Les temps sont en millisecondes entières."""
-    index: int
     start: int
     end: int
     text: str

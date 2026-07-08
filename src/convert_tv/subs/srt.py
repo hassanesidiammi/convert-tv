@@ -8,6 +8,7 @@ séparateur décimal `.` ou `,`, index absent.
 
 import re
 
+from ..core.textfmt import hms_ms
 from .model import Cue
 
 _TIME_RE = re.compile(r"(\d+):(\d{1,2}):(\d{1,2})[,.](\d{1,3})")
@@ -32,12 +33,8 @@ def parse_time(stamp: str) -> int:
 
 
 def format_time(ms: int) -> str:
-    """millisecondes -> `HH:MM:SS,mmm`."""
-    ms = max(0, int(ms))
-    h, ms = divmod(ms, 3_600_000)
-    mn, ms = divmod(ms, 60_000)
-    s, ms = divmod(ms, 1000)
-    return f"{h:02d}:{mn:02d}:{s:02d},{ms:03d}"
+    """millisecondes -> `HH:MM:SS,mmm` (alias de core.textfmt.hms_ms)."""
+    return hms_ms(ms)
 
 
 def _clean(text: str) -> str:
@@ -51,7 +48,6 @@ def parse_srt(raw: str, lang: str = "") -> list[Cue]:
     """Convertit le contenu d'un .srt en liste de `Cue` triée par début."""
     raw = raw.lstrip("﻿").replace("\r\n", "\n").replace("\r", "\n")
     cues: list[Cue] = []
-    auto_index = 0
 
     for block in re.split(r"\n\s*\n", raw):
         lines = [ln for ln in block.split("\n") if ln.strip() != ""]
@@ -68,15 +64,10 @@ def parse_srt(raw: str, lang: str = "") -> list[Cue]:
         except ValueError:
             continue
 
-        # Index explicite = première ligne numérique avant le timing.
-        idx = None
-        if time_idx > 0 and lines[0].strip().isdigit():
-            idx = int(lines[0].strip())
-        auto_index += 1
         text = _clean("\n".join(lines[time_idx + 1:]))
         if not text:
             continue
-        cues.append(Cue(index=idx or auto_index, start=start, end=end, text=text, lang=lang))
+        cues.append(Cue(start=start, end=end, text=text, lang=lang))
 
     cues.sort(key=lambda c: (c.start, c.end))
     return cues

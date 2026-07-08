@@ -4,18 +4,11 @@ import csv
 import io
 import json
 
+from ..core.textfmt import hms
 from .pairs import PairRow
 from .vocab import VocabRow
 
 _VOCAB_FIELDS = ["word", "freq", "example_en", "timecode", "example_fr"]
-
-
-def _timecode(ms: int) -> str:
-    ms = max(0, int(ms))
-    h, ms = divmod(ms, 3_600_000)
-    mn, ms = divmod(ms, 60_000)
-    s = ms // 1000
-    return f"{h:02d}:{mn:02d}:{s:02d}"
 
 
 def format_vocab(rows: list[VocabRow], fmt: str = "tsv") -> str:
@@ -36,7 +29,7 @@ def format_pairs(pairs: list[PairRow], fmt: str = "tsv") -> str:
     """Formate les paires EN↔FR. `fmt` ∈ {tsv, csv, json}."""
     if fmt == "json":
         return json.dumps(
-            [{"timecode": _timecode(p.start), "en": p.en, "fr": p.fr} for p in pairs],
+            [{"timecode": hms(p.start), "en": p.en, "fr": p.fr} for p in pairs],
             ensure_ascii=False, indent=2,
         ) + "\n"
 
@@ -45,5 +38,5 @@ def format_pairs(pairs: list[PairRow], fmt: str = "tsv") -> str:
     writer = csv.writer(buf, delimiter=delimiter, lineterminator="\n")
     writer.writerow(["timecode", "en", "fr"])
     for p in pairs:
-        writer.writerow([_timecode(p.start), p.en, p.fr])
+        writer.writerow([hms(p.start), p.en, p.fr])
     return buf.getvalue()

@@ -6,7 +6,7 @@ from pathlib import Path
 from ..core.discovery import MEDIA_EXTS, collect_inputs
 from ..core.ffprobe import find_track, probe_streams
 from ..core.prereq import require_ffmpeg
-from ..core.term import INFO, KO, OK, WARN, bold
+from ..core.term import INFO, KO, OK, WARN, bold, print_summary
 from .align import (
     DEFAULT_MIN_OVERLAP,
     DEFAULT_TOLERANCE_MS,
@@ -92,8 +92,7 @@ def cmd_subs(args: argparse.Namespace) -> int:
     for f in files:
         counts[_process_file(f, out_dir, args)] += 1
 
-    print(f"\n{bold('Terminé.')}  {OK} {counts['ok']}  {INFO} {counts['skip']} ignoré(s)  "
-          f"{KO} {counts['fail']} échec(s)")
+    print_summary(counts["ok"], counts["skip"], counts["fail"])
     return 1 if counts["fail"] else 0
 
 

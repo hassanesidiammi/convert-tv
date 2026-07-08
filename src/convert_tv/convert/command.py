@@ -8,7 +8,7 @@ from ..core.discovery import CONVERT_EXTS, collect_inputs
 from ..core.ffmpeg import run_with_progress
 from ..core.ffprobe import get_duration, probe_streams
 from ..core.prereq import check_prerequisites
-from ..core.term import INFO, KO, OK, WARN, bold
+from ..core.term import INFO, KO, OK, WARN, bold, print_summary
 from ..subs.extract import extract_external_subs
 from .builder import build_ffmpeg_cmd
 from .report import describe_streams
@@ -120,8 +120,7 @@ def cmd_convert(args: argparse.Namespace) -> int:
     except KeyboardInterrupt:
         print(f"\n{WARN} Arrêt demandé par l'utilisateur.")
 
-    print(f"\n{bold('Terminé.')}  {OK} {counts['ok']} converti(s)  "
-          f"{INFO} {counts['skip']} ignoré(s)  {KO} {counts['fail']} échec(s)")
+    print_summary(counts["ok"], counts["skip"], counts["fail"], "converti(s)")
     return 1 if counts["fail"] else 0
 
 

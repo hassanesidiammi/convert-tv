@@ -27,5 +27,5 @@ def bilingual_to_cues(bilingual: list[BilingualCue]) -> list[Cue]:
     cues: list[Cue] = []
     for b in bilingual:
         parts = [t for t in (b.en_text, b.fr_text) if t]
-        cues.append(Cue(index=0, start=b.start, end=b.end, text="\n".join(parts)))
+        cues.append(Cue(start=b.start, end=b.end, text="\n".join(parts)))
     return cues

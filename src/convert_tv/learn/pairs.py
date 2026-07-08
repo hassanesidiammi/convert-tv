@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from ..core.textfmt import oneline
 from ..subs.model import BilingualCue
 
 
@@ -12,15 +13,11 @@ class PairRow:
     fr: str
 
 
-def _oneline(text: str) -> str:
-    return " ".join(text.split())
-
-
 def build_pairs(bilingual: list[BilingualCue]) -> list[PairRow]:
     """Ne garde que les groupes ayant à la fois de l'anglais et du français."""
     pairs: list[PairRow] = []
     for b in bilingual:
-        en, fr = _oneline(b.en_text), _oneline(b.fr_text)
+        en, fr = oneline(b.en_text), oneline(b.fr_text)
         if en and fr:
             pairs.append(PairRow(start=b.start, en=en, fr=fr))
     return pairs

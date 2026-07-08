@@ -6,7 +6,7 @@ from pathlib import Path
 from ..core.discovery import MEDIA_EXTS, collect_inputs
 from ..core.ffprobe import find_track, probe_streams
 from ..core.prereq import require_ffmpeg
-from ..core.term import INFO, KO, OK, WARN, bold
+from ..core.term import INFO, KO, OK, WARN, bold, print_summary
 from ..subs.align import (
     DEFAULT_MIN_OVERLAP,
     DEFAULT_TOLERANCE_MS,
@@ -71,9 +71,10 @@ def _process_file(inp: Path, out_dir: Path, args: argparse.Namespace,
 
     out_dir.mkdir(parents=True, exist_ok=True)
     produced = False
+    stopwords = frozenset() if args.no_stopwords else load_stopwords()
+    rows = None
 
     if do_vocab:
-        stopwords = frozenset() if args.no_stopwords else load_stopwords()
         rows = build_vocab(en_cues, stopwords, min_freq=args.min_freq,
                            top=args.top, bilingual=bilingual)
         (out_dir / f"{stem}.vocab.{ext}").write_text(
@@ -94,8 +95,9 @@ def _process_file(inp: Path, out_dir: Path, args: argparse.Namespace,
     if args.ai:
         en_text = "\n".join(c.text for c in en_cues)
         fr_text = "\n".join(c.text for c in fr_cues) if fr_cues else None
-        vocab_words = [r.word for r in build_vocab(en_cues, load_stopwords(),
-                       min_freq=1, top=50, bilingual=bilingual)]
+        if rows is None:                         # sinon on réutilise le vocab déjà calculé
+            rows = build_vocab(en_cues, stopwords, min_freq=1, top=50, bilingual=bilingual)
+        vocab_words = [r.word for r in rows[:50]]
         try:
             insights = enricher.enrich(en_text=en_text, fr_text=fr_text,
                                        vocab=vocab_words, meta={"title": stem})
@@ -141,8 +143,7 @@ def cmd_learn(args: argparse.Namespace) -> int:
     for f in files:
         counts[_process_file(f, out_dir, args, enricher, do_vocab, do_pairs)] += 1
 
-    print(f"\n{bold('Terminé.')}  {OK} {counts['ok']}  {INFO} {counts['skip']} ignoré(s)  "
-          f"{KO} {counts['fail']} échec(s)")
+    print_summary(counts["ok"], counts["skip"], counts["fail"])
     return 1 if counts["fail"] else 0
 
 
