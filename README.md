@@ -13,6 +13,8 @@ dépendance** (uniquement la bibliothèque standard Python + `ffmpeg`/`ffprobe`)
 pipx install ~/projects/convert-tv
 # avec l'enrichissement IA (fiches par épisode via Claude) :
 pipx install "~/projects/convert-tv[ai]"
+# avec la transcription audio (shadowing sans sous-titres anglais) :
+pipx install "~/projects/convert-tv[asr]"
 ```
 
 Prérequis : `ffmpeg` / `ffprobe`, et pour la conversion un GPU VAAPI (`/dev/dri/renderD128`).
@@ -23,6 +25,8 @@ Prérequis : `ffmpeg` / `ffprobe`, et pour la conversion un GPU VAAPI (`/dev/dri
 convert-tv convert  <entrée> [-o SORTIE] ...   # conversion vidéo (comportement historique)
 convert-tv subs     <entrée> [-o SORTIE] ...   # sous-titres bilingues EN+FR
 convert-tv learn    <entrée> [-o SORTIE] ...   # vocabulaire, paires EN↔FR, fiches IA
+convert-tv shadow   <entrée> [-o SORTIE] ...   # pack de shadowing (transcrit si pas de subs EN)
+convert-tv check                               # vérifier les prérequis (ffmpeg, GPU, whisper, API)
 ```
 
 `convert` est **implicite** : `convert-tv ./Saison1 -o /media/TV` équivaut à
@@ -60,6 +64,27 @@ convert-tv learn "episode.mp4" --ai          # + fiche IA (nécessite l'extra [a
 - **Paires** → `episode.pairs.tsv` (`début  anglais  français`).
 - **Fiche IA** → `episode.insights.md` (résumé, idiomes, niveau CECRL, points de
   grammaire), voir ci-dessous.
+
+### `shadow` — pack de répétition orale (shadowing)
+
+```bash
+convert-tv shadow "episode.mkv" -o ./shadowing
+```
+
+Sélectionne ~18 répliques adaptées et produit un `episode.shadow.md` (timecode + anglais
++ traduction française) pour s'entraîner à la prononciation. Le texte anglais vient des
+**sous-titres EN** s'ils existent, **sinon d'une transcription de l'audio anglais** via
+Whisper (extra `[asr]`). Options utiles : `--count N`, `--asr` (forcer la transcription),
+`--model small.en` (plus précis), `--minutes N` (limiter la durée transcrite).
+
+### `check` — vérifier les prérequis
+
+```bash
+convert-tv check
+```
+
+Affiche, capacité par capacité, ce qui est installé et ce qui manque (ffmpeg/ffprobe,
+GPU VAAPI, faster-whisper, API Claude), avec la commande d'installation à lancer.
 
 ## Enrichissement IA (optionnel)
 

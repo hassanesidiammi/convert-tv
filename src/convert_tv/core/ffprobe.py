@@ -101,3 +101,11 @@ def find_track(subs: list[SubtitleStream], lang2: str) -> SubtitleStream | None:
         if s.is_text and s.lang2 == lang2:
             return s
     return None
+
+
+def find_audio(audio: list[AudioStream], lang2: str) -> AudioStream | None:
+    """Première piste audio dont la langue (réduite en 2 lettres) correspond."""
+    for a in audio:
+        if to_lang2(a.lang) == lang2:
+            return a
+    return None

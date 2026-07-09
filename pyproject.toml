@@ -19,6 +19,8 @@ dependencies = []
 [project.optional-dependencies]
 # Enrichissement IA (fiches par épisode via l'API Claude) — optionnel, isolé.
 ai = ["anthropic>=0.40"]
+# Transcription de l'audio (sous-commande `shadow` quand il n'y a pas de sous-titres EN).
+asr = ["faster-whisper>=1.0"]
 dev = ["pytest>=8"]
 
 [project.scripts]

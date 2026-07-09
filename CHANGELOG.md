@@ -8,6 +8,12 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/).
 Refonte du script mono-fichier `convert-tv` en package Python à sous-commandes.
 
 ### Ajouté
+- Sous-commande `shadow` : pack de **shadowing** (répétition orale) — sélectionne des
+  répliques et sort un `.shadow.md` (timecode + anglais + traduction FR). Le texte anglais
+  provient des sous-titres EN, ou d'une **transcription de l'audio** via Whisper
+  (dépendance optionnelle `faster-whisper`, extra `[asr]`) quand aucun sous-titre EN n'existe.
+- Sous-commande `check` : vérifie les prérequis de chaque capacité (ffmpeg, GPU VAAPI,
+  faster-whisper, API Claude) en un seul endroit.
 - Sous-commande `subs` : génération de sous-titres **bilingues** (EN + FR alignés)
   à partir des pistes déjà présentes dans un `.mkv`/`.mp4`. Sortie `.srt` et/ou `.ass`.
 - Sous-commande `learn` : supports d'apprentissage de l'anglais

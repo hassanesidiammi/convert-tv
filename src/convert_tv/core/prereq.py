@@ -44,10 +44,31 @@ def check_prerequisites(device: str) -> None:
 
 
 def require_ffmpeg() -> None:
-    """subs/learn : seuls ffmpeg/ffprobe sont requis (pas de GPU). Quitte si absent."""
+    """subs/learn/shadow : seuls ffmpeg/ffprobe sont requis (pas de GPU). Quitte si absent."""
     problems = check_ffmpeg()
     if problems:
         print(f"{KO} Prérequis manquants :\n")
         for p in problems:
             print(f"   - {p}")
         sys.exit(1)
+
+
+def check_asr() -> list[str]:
+    """Transcription (shadow --asr) : le paquet faster-whisper doit être installé."""
+    try:
+        import faster_whisper  # noqa: F401
+    except ImportError:
+        return ['faster-whisper absent. Installe :  pipx install "convert-tv[asr]"']
+    return []
+
+
+def check_ai() -> list[str]:
+    """Enrichissement IA (learn --ai) : paquet anthropic + clé API."""
+    problems = []
+    try:
+        import anthropic  # noqa: F401
+    except ImportError:
+        problems.append('paquet "anthropic" absent. Installe :  pipx install "convert-tv[ai]"')
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        problems.append("variable ANTHROPIC_API_KEY non définie.")
+    return problems
